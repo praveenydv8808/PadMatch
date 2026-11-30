@@ -35,7 +35,7 @@ public class ReportService {
         LocalDate date = anyDateInWeek != null ? anyDateInWeek : today;
         LocalDate start = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate end = start.plusDays(6);
-
+        // this is a dummy change
         List<Work> works = workRepository.findDueBetween(start, end);
 
         Map<Long, List<Work>> byFlatmate = works.stream()
