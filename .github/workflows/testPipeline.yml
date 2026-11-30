@@ -1,0 +1,22 @@
+name: Simple CI/CD Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Select environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show selected environment
+        run: echo "Running pipeline for ${{ inputs.environment }}"
+
+      - name: Print Hello World
+        run: echo "Hello World"
