@@ -30,7 +30,7 @@ public class FlatmateService {
             throw new FlatmateAlreadyExistException("Flatmate already exist with email: "+ request.getEmail());
         }
     }
-
+    // this is a dummy change
     public String updateFlatmate(Long id, FlatmateRequest request) {
         Optional<Flatmate> dbFlatmate = repository.findById(id);
         if(dbFlatmate.isPresent()){

@@ -28,6 +28,7 @@ public class WorkService {
         this.workRepository = workRepository;
         this.flatmateRepository = flatmateRepository;
     }
+    // this is a dummy change
 
     @Transactional
     public String addWork(WorkRequest request) {
