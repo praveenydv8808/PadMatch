@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Works</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Works</h1>
+    <div class="success" th:if="${success}" th:text="${success}"></div>
+    <div class="error-box" th:if="${error}" th:text="${error}"></div>
+
+    <form method="get" th:action="@{/works}" class="filters">
+        <select name="flatmateId">
+            <option value="">All flatmates</option>
+            <option th:each="f : ${flatmates}" th:value="${f.id}" th:text="${f.name}"
+                    th:selected="${f.id == selectedFlatmateId}"></option>
+        </select>
+        <select name="status">
+            <option value="">All status</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                    th:selected="${s == selectedStatus}"></option>
+        </select>
+        <button type="submit" class="btn secondary">Filter</button>
+    </form>
+
+    <p th:if="${#lists.isEmpty(works)}">No works found.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(works)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Title</th><th>Type</th><th>Due</th><th>Status</th>
+                <th>Assigned To</th><th>Completed At</th><th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="w : ${works}">
+                <td th:text="${w.title}"></td>
+                <td th:text="${w.type}"></td>
+                <td th:text="${#temporals.format(w.dueDate, 'dd MMM yyyy')}"></td>
+                <td><span class="badge" th:classappend="${w.status.name().toLowerCase()}" th:text="${w.status}"></span></td>
+                <td th:text="${w.assignedToName != null} ? ${w.assignedToName} : '-'"></td>
+                <td th:text="${#temporals.format(w.completedAt, 'dd MMM yyyy HH:mm')}"></td>
+                <td class="row-actions">
+                    <form th:if="${w.status.name() != 'DONE'}" th:action="@{/works/{id}/assign(id=${w.id})}" method="post" class="inline">
+                        <select name="flatmateId" required>
+                            <option value="">Assign to…</option>
+                            <option th:each="f : ${flatmates}" th:value="${f.id}" th:text="${f.name}"></option>
+                        </select>
+                        <button class="btn small secondary">Assign</button>
+                    </form>
+                    <form th:if="${w.status.name() != 'DONE'}" th:action="@{/works/{id}/complete(id=${w.id})}" method="post" class="inline">
+                        <button class="btn small primary">Done</button>
+                    </form>
+                    <form th:action="@{/works/{id}/delete(id=${w.id})}" method="post" class="inline"
+                          onsubmit="return confirm('Delete this work?');">
+                        <button class="btn small danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="actions">
+        <a class="btn primary" th:href="@{/works/new}">Add Work</a>
+        <a class="btn secondary" th:href="@{/reports/weekly}">Weekly Report</a>
+        <a class="btn secondary" th:href="@{/}">Home</a>
+    </div>
+</main>
+</body>
+</html>

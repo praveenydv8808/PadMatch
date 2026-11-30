@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Flatmate</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Add Flatmate</h1>
+    <form th:action="@{/flatmates}" th:object="${flatmateRequest}" method="post">
+        <label for="name">Name</label>
+        <input id="name" type="text" th:field="*{name}">
+        <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}">
+        <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+
+        <label for="phoneNumber">Phone</label>
+        <input id="phoneNumber" type="text" th:field="*{phoneNumber}">
+        <span class="error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></span>
+
+        <div class="actions">
+            <button type="submit" class="btn primary">Save</button>
+            <a class="btn secondary" th:href="@{/}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

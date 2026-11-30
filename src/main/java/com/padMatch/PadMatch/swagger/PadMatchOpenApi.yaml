@@ -1,0 +1,361 @@
+openapi: 3.0.3
+info:
+  title: PadMatch API
+  description: Track flatmates and their chores (washing, cooking, cleaning, etc.)
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local
+
+tags:
+  - name: Flatmate
+  - name: Work
+
+paths:
+  /api/v1/flatmate:
+    post:
+      tags: [Flatmate]
+      summary: Add a flatmate
+      operationId: addFlatmate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlatmateRequest'
+      responses:
+        '201':
+          description: Flatmate created
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Flatmate ID: 1"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Flatmate already exists with this email
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Flatmate already exist with email: a@b.com"
+
+  /api/v1/flatmate/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Flatmate]
+      summary: Get a flatmate by ID
+      operationId: getFlatmate
+      responses:
+        '200':
+          description: Flatmate found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlatmateResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Flatmate]
+      summary: Update a flatmate
+      operationId: updateFlatmate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlatmateRequest'
+      responses:
+        '200':
+          description: Flatmate updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Flatmate Updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Flatmate]
+      summary: Delete a flatmate (assigned works become unassigned)
+      operationId: deleteFlatmate
+      responses:
+        '204':
+          description: Flatmate deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/work:
+    post:
+      tags: [Work]
+      summary: Add a work
+      operationId: addWork
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkRequest'
+      responses:
+        '201':
+          description: Work created
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Work ID: 1"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      tags: [Work]
+      summary: List works with optional filters
+      operationId: getAllWorks
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/WorkStatus'
+        - name: type
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/WorkType'
+        - name: flatmateId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: List of works
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkResponse'
+
+  /api/v1/work/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Work]
+      summary: Get a work by ID
+      operationId: getWork
+      responses:
+        '200':
+          description: Work found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Work]
+      summary: Update a work
+      operationId: updateWork
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkRequest'
+      responses:
+        '200':
+          description: Work updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Work Updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Work]
+      summary: Delete a work
+      operationId: deleteWork
+      responses:
+        '204':
+          description: Work deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/work/{id}/assign:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Work]
+      summary: Assign a work to a flatmate
+      operationId: assignWork
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignWorkRequest'
+      responses:
+        '200':
+          description: Work assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/work/{id}/complete:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Work]
+      summary: Mark a work as DONE
+      operationId: completeWork
+      responses:
+        '200':
+          description: Work completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  responses:
+    BadRequest:
+      description: Validation failed
+      content:
+        text/plain:
+          schema:
+            type: string
+    NotFound:
+      description: Resource not found
+      content:
+        text/plain:
+          schema:
+            type: string
+            example: "Work not found with ID: 99"
+    Conflict:
+      description: Operation not allowed in the current state
+      content:
+        text/plain:
+          schema:
+            type: string
+            example: Cannot assign a work that is already DONE
+
+  schemas:
+    WorkType:
+      type: string
+      enum: [WASHING, COOKING, CLEANING, GROCERY, OTHER]
+
+    WorkStatus:
+      type: string
+      enum: [PENDING, IN_PROGRESS, DONE]
+
+    FlatmateRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          example: Rahul Sharma
+        email:
+          type: string
+          format: email
+          example: rahul@example.com
+        phoneNumber:
+          type: string
+          pattern: '^[0-9]{10}$'
+          example: "9876543210"
+
+    FlatmateResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+        phoneNumber:
+          type: string
+
+    WorkRequest:
+      type: object
+      required: [title, type]
+      properties:
+        title:
+          type: string
+          example: Wash dishes
+        description:
+          type: string
+          example: After dinner, include the cooker
+        type:
+          $ref: '#/components/schemas/WorkType'
+        dueDate:
+          type: string
+          format: date
+          example: "2026-11-10"
+
+    AssignWorkRequest:
+      type: object
+      required: [flatmateId]
+      properties:
+        flatmateId:
+          type: integer
+          format: int64
+          example: 1
+
+    WorkResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          $ref: '#/components/schemas/WorkType'
+        status:
+          $ref: '#/components/schemas/WorkStatus'
+        dueDate:
+          type: string
+          format: date
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        assignedToId:
+          type: integer
+          format: int64
+          nullable: true
+        assignedToName:
+          type: string
+          nullable: true

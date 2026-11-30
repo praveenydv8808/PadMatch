@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Work</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Add Work</h1>
+    <form th:action="@{/works}" th:object="${workRequest}" method="post">
+        <label for="title">Title</label>
+        <input id="title" type="text" th:field="*{title}">
+        <span class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+
+        <label for="description">Description</label>
+        <input id="description" type="text" th:field="*{description}">
+
+        <label for="type">Type</label>
+        <select id="type" th:field="*{type}">
+            <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+        </select>
+
+        <label for="dueDate">Due date</label>
+        <input id="dueDate" type="date" th:field="*{dueDate}">
+        <span class="error" th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}"></span>
+
+        <div class="actions">
+            <button type="submit" class="btn primary">Save</button>
+            <a class="btn secondary" th:href="@{/works}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

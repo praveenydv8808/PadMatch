@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flatmates</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Flatmates</h1>
+    <div class="success" th:if="${success}" th:text="${success}"></div>
+
+    <p th:if="${#lists.isEmpty(flatmates)}">No flatmates yet.</p>
+
+    <table th:unless="${#lists.isEmpty(flatmates)}">
+        <thead>
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Work</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${flatmates}">
+            <td th:text="${f.id}"></td>
+            <td th:text="${f.name}"></td>
+            <td th:text="${f.email}"></td>
+            <td th:text="${f.phoneNumber}"></td>
+            <td><a th:href="@{/works(flatmateId=${f.id})}">View work</a></td>
+        </tr>
+
+        </tbody>
+    </table>
+
+    <div class="actions">
+        <a class="btn primary" th:href="@{/flatmates/new}">Add Flatmate</a>
+        <a class="btn secondary" th:href="@{/}">Home</a>
+    </div>
+</main>
+</body>
+</html>

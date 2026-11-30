@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weekly Report</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Weekly Report</h1>
+    <p>
+        <a th:href="@{/reports/weekly(date=${report.weekStart().minusDays(7)})}">&laquo; Prev</a>
+        <strong th:text="${#temporals.format(report.weekStart(), 'dd MMM')} + ' – ' + ${#temporals.format(report.weekEnd(), 'dd MMM yyyy')}"></strong>
+        <a th:href="@{/reports/weekly(date=${report.weekStart().plusDays(7)})}">Next &raquo;</a>
+    </p>
+
+    <p th:if="${report.unassignedWorks() > 0}" class="error-box"
+       th:text="${report.unassignedWorks()} + ' work(s) this week are not assigned to anyone'"></p>
+
+    <p th:if="${#lists.isEmpty(report.rows())}">No flatmates yet.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(report.rows())}">
+        <table>
+            <thead>
+            <tr>
+                <th>Flatmate</th><th>Assigned</th><th>Done</th><th>On time</th>
+                <th>Pending</th><th>Overdue</th><th>Completion</th><th>Rating</th><th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${report.rows()}">
+                <td th:text="${row.flatmateName()}"></td>
+                <td th:text="${row.assigned()}"></td>
+                <td th:text="${row.completed()}"></td>
+                <td th:text="${row.onTime()}"></td>
+                <td th:text="${row.pending()}"></td>
+                <td th:text="${row.overdue()}"></td>
+                <td th:text="${row.completionRate()} + '%'"></td>
+                <td><span class="badge" th:classappend="${row.rating().toLowerCase()}" th:text="${row.rating()}"></span></td>
+                <td><a th:href="@{/works(flatmateId=${row.flatmateId()})}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="actions">
+        <a class="btn secondary" th:href="@{/works}">Works</a>
+        <a class="btn secondary" th:href="@{/}">Home</a>
+    </div>
+</main>
+</body>
+</html>

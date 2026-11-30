@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PadMatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Welcome to PadMatch 🏠</h1>
+    <p>Keep track of your flatmates and who's doing what.</p>
+    <div class="actions">
+        <a class="btn primary" th:href="@{/flatmates/new}">Add Flatmate</a>
+        <a class="btn secondary" th:href="@{/flatmates}">View Flatmate Details</a>
+        <a class="btn secondary" th:href="@{/works}">View Works</a>
+        <a class="btn secondary" th:href="@{/reports/weekly}">Weekly Report</a>
+    </div>
+</main>
+</body>
+</html>
